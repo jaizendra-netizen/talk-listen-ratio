@@ -1,0 +1,10 @@
+{
+  "name": "talk-listen-ratio",
+  "description": "PHP CLI and library: rep share of talk time per call from a CSV of speaker segments in seconds, flagged against a min and max share you set.",
+  "sidebar": [
+    {
+      "title": "Overview",
+      "href": "/"
+    }
+  ]
+}

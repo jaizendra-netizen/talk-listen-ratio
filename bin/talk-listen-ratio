@@ -1,0 +1,77 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/../src/TalkListenRatio.php';
+
+use OneGTMLab\TalkListenRatio\TalkListenRatio as T;
+
+$usage = "usage: talk-listen-ratio [--rep-label LABEL] [--min-rep-share N] [--max-rep-share N] talk.csv\nColumns: call_id, speaker, seconds. The speaker named by --rep-label (default rep) is your rep; every other label counts as others. --min-rep-share (default 35) and --max-rep-share (default 65) are set by you. More: https://www.onegtmlab.dev/tool-directory/sending/outreach\n";
+$args = array_slice($argv, 1);
+if (!$args || in_array('-h', $args, true) || in_array('--help', $args, true)) {
+    fwrite(STDERR, $usage);
+    exit(2);
+}
+$names = ['--rep-label', '--min-rep-share', '--max-rep-share'];
+$opt = [];
+$file = null;
+for ($i = 0; $i < count($args); $i++) {
+    $a = $args[$i];
+    $matched = false;
+    foreach ($names as $name) {
+        if ($a === $name) {
+            if (!isset($args[$i + 1])) {
+                fwrite(STDERR, "error: $name needs a value\n");
+                exit(2);
+            }
+            $opt[$name] = $args[++$i];
+            $matched = true;
+            break;
+        }
+        if (str_starts_with($a, $name . '=')) {
+            $opt[$name] = substr($a, strlen($name) + 1);
+            $matched = true;
+            break;
+        }
+    }
+    if ($matched) {
+        continue;
+    }
+    if (str_starts_with($a, '-')) {
+        fwrite(STDERR, "error: unknown option $a\n");
+        exit(2);
+    }
+    if ($file !== null) {
+        fwrite(STDERR, "error: give exactly one CSV file\n");
+        exit(2);
+    }
+    $file = $a;
+}
+if ($file === null) {
+    fwrite(STDERR, "error: give a CSV file\n");
+    exit(2);
+}
+try {
+    $label = isset($opt['--rep-label']) ? T::parseRepLabel($opt['--rep-label']) : 'rep';
+    $min = isset($opt['--min-rep-share']) ? T::parseShare('--min-rep-share', $opt['--min-rep-share']) : 35.0;
+    $max = isset($opt['--max-rep-share']) ? T::parseShare('--max-rep-share', $opt['--max-rep-share']) : 65.0;
+    if ($min > $max) {
+        throw new InvalidArgumentException('--min-rep-share ' . T::num($min) . ' is above --max-rep-share ' . T::num($max));
+    }
+} catch (InvalidArgumentException $e) {
+    fwrite(STDERR, 'error: ' . $e->getMessage() . "\n");
+    exit(1);
+}
+$text = is_file($file) ? @file_get_contents($file) : false;
+if ($text === false) {
+    fwrite(STDERR, "error: cannot read $file\n");
+    exit(2);
+}
+try {
+    $rows = T::parseCsv($text);
+    echo T::render(T::analyze($rows, $label, $min, $max));
+} catch (InvalidArgumentException $e) {
+    fwrite(STDERR, 'error: ' . $e->getMessage() . "\n");
+    exit(1);
+}
+exit(0);

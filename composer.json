@@ -1,0 +1,15 @@
+{
+  "name": "jaizendra-netizen/talk-listen-ratio",
+  "description": "PHP CLI and library: add up the seconds each speaker talked per call from a CSV you give, and show the rep's share of the talk time against minimum and maximum shares you set.",
+  "type": "project",
+  "license": "MIT",
+  "version": "1.0.0",
+  "homepage": "https://www.onegtmlab.dev/tool-directory/sending/outreach",
+  "keywords": ["talk-listen-ratio", "talk-time", "sales-calls", "report", "gtm", "onegtmlab"],
+  "authors": [{"name": "OneGTMLab", "homepage": "https://www.onegtmlab.dev"}],
+  "require": { "php": ">=8.1" },
+  "autoload": { "psr-4": { "OneGTMLab\\TalkListenRatio\\": "src/" } },
+  "bin": ["bin/talk-listen-ratio"],
+  "scripts": { "test": "php tests/run.php" },
+  "support": { "source": "https://github.com/jaizendra-netizen/talk-listen-ratio" }
+}
